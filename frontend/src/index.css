@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --color-laterite: #2a120d;
+  --color-laterite-2: #3a1a12;
+  --color-laterite-3: #4d2418;
+  --color-bhagwa: #f2711c;
+  --color-bhagwa-deep: #c9520b;
+  --color-haldi: #e9b23f;
+  --color-chuna: #f4e7d0;
+  --color-chuna-dim: #cdbba0;
+  --color-kumkum: #a3201a;
+
+  --font-display: "Rozha One", "Mukta", serif;
+  --font-body: "Mukta", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-laterite text-chuna font-body antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  h1, h2, h3 {
+    @apply font-display font-normal;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-haldi);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--color-bhagwa);
+    color: var(--color-laterite);
+  }
+}
+
+/* Shared building blocks, declared as utilities so they compose with @apply. */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60;
+}
+/* Primary action: saffron, solid. */
+@utility btn-primary {
+  @apply btn bg-bhagwa text-laterite hover:bg-haldi;
+}
+@utility btn-ghost {
+  @apply btn border border-chuna/30 text-chuna hover:border-haldi hover:text-haldi;
+}
+@utility field {
+  @apply w-full rounded-xl border border-chuna/20 bg-laterite-2 px-4 py-3 text-chuna placeholder:text-chuna-dim/50 transition-colors focus:border-haldi focus:outline-none;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-chuna-dim;
+}
+@utility panel {
+  @apply rounded-3xl border border-chuna/10 bg-laterite-2/80;
+}
+/* A subtle grain so flat brown reads as stone, not plastic. */
+@utility grain {
+  background-image: radial-gradient(rgb(244 231 208 / 0.035) 1px, transparent 1px);
+  background-size: 3px 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* A one-time gold glint across the I-card when it first appears. */
+.card-sheen {
+  background: linear-gradient(115deg, transparent 30%, rgb(233 178 63 / 0.28) 46%, rgb(255 240 200 / 0.4) 50%, transparent 64%);
+  background-size: 250% 100%;
+  background-position: 150% 0;
+  animation: sheen 1.6s 0.4s ease-out 1 both;
+}
+@keyframes sheen {
+  to {
+    background-position: -60% 0;
+  }
+}

@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: ggym-backend
+  # Local secrets (DB password, JWT secret) live in backend/.env, which git ignores.
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:ggym_db}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # "update" keeps dev simple. Switch to Flyway migrations before production.
+      ddl-auto: update
+    show-sql: false
+
+server:
+  port: ${PORT:8081}
+
+app:
+  gym:
+    name: Chhatrapati Shivaji Gym
+    member-code-prefix: CSG
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789-abcdefghijklmnop}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
+  admin:
+    name: Gym Admin
+    email: ${ADMIN_EMAIL:admin@admin.com}
+    password: ${ADMIN_PASSWORD:admin!@#123}
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+      - http://127.0.0.1:5173
