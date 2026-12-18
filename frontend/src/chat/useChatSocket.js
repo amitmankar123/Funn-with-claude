@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Client } from '@stomp/stompjs'
 import { readSession } from '../api/sessions'
+import { API_ORIGIN } from '../api/client'
 
 /**
  * Keeps one STOMP connection open while `enabled`, and reconnects by itself.
@@ -17,8 +18,11 @@ export default function useChatSocket({ kind, enabled, onEvent, onError, onConne
   useEffect(() => {
     if (!enabled) return undefined
     const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws'
+    const brokerURL = API_ORIGIN
+      ? `${API_ORIGIN.replace(/^http/, 'ws')}/ws`
+      : `${scheme}://${window.location.host}/ws`
     const c = new Client({
-      brokerURL: `${scheme}://${window.location.host}/ws`,
+      brokerURL,
       reconnectDelay: 3000,
       beforeConnect: () => {
         c.connectHeaders = { Authorization: `Bearer ${readSession(kind)?.token ?? ''}` }
