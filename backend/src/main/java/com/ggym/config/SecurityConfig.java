@@ -20,6 +20,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -41,7 +42,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/error").permitAll()
+                        .requestMatchers("/", "/error").permitAll()
                         // The WebSocket handshake is open; StompAuthInterceptor checks the JWT on CONNECT.
                         .requestMatchers("/ws").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/admin/login").permitAll()
@@ -49,7 +50,17 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/subscriptions/**", "/api/chat/**").hasRole("CUSTOMER")
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
+                .oauth2ResourceServer(oauth -> oauth
+                        // A stale/invalid token must not turn a public endpoint into a 401.
+                        .bearerTokenResolver(request -> {
+                            String p = request.getRequestURI();
+                            boolean isPublic = p.equals("/") || p.equals("/api/health")
+                                    || p.startsWith("/api/plans") || p.startsWith("/api/programs")
+                                    || p.equals("/api/auth/login") || p.equals("/api/auth/register")
+                                    || p.equals("/api/auth/admin/login");
+                            return isPublic ? null : new DefaultBearerTokenResolver().resolve(request);
+                        })
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();
     }
 
