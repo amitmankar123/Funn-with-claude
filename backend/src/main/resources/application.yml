@@ -16,7 +16,7 @@ spring:
     show-sql: false
 
 server:
-  port: ${PORT:8081}
+  port: ${PORT:8080}
 
 app:
   gym:
@@ -33,3 +33,6 @@ app:
     allowed-origins:
       - http://localhost:5173
       - http://127.0.0.1:5173
+      
+      
+
