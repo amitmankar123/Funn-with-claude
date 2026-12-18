@@ -1,5 +1,6 @@
 # Each app has its own .gitignore; these are shared extras.
 .idea/
-.vscode/
 *.log
 .DS_Store
+config.bat
+node_modules
